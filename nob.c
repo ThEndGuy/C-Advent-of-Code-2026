@@ -29,6 +29,8 @@ void usage(const char* program_name) {
     printf("    - Builds that day's file or ALL files\n");
     printf("  %s run <number>\n", program_name);
     printf("    - Builds and runs that day's file\n");
+    printf("  %s dbg <number>\n", program_name);
+    printf("    - Opens it with gf2\n");
 }
 
 bool build_file(char *file) {
@@ -82,6 +84,24 @@ defer:
     return result;
 }
 
+bool dbg_file(char *file) {
+    if (strcmp(file, "all") == 0) {
+        nob_log(NOB_ERROR, "Running with `all` is not available. Use `all` only when building");
+        return false;
+    }
+
+    if (!build_file(file)) return false;
+    Cmd cmd = {0};
+    char *exec_cmd = temp_sprintf("./day%s", file);
+    set_current_dir(exec_cmd);
+    nob_log(NOB_INFO, "CMD: cd %s", exec_cmd);
+    cmd_append(&cmd, "gf2");
+    cmd_append(&cmd, exec_cmd);
+    if (!cmd_run(&cmd)) return false;
+    return true;
+
+}
+
 int main(int argc, char** argv) {
 
     char *nob_path = temp_running_executable_path();
@@ -118,6 +138,8 @@ int main(int argc, char** argv) {
         build_file(file);
     } else if (strcmp(flag, "run") == 0) {
         run_file(file);
+    } else if (strcmp(flag, "dbg") == 0) {
+        dbg_file(file);
     } else {
         usage(program_name);
         nob_log(NOB_ERROR, "Invalid command %s\n", flag);
