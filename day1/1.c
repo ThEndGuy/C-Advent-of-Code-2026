@@ -259,6 +259,8 @@ int main() {
     uint64_t least_common_total = get_three_least_common(&m);
     printf("Least common multiplied = %ld\n", least_common_total);
 
+    // After doing the python version I realized I could just
+    // sort them for an easier implementation
     map_sort(&m);
     uint64_t sorted_most_common_total = get_sorted_three_most_common(&m);
     printf("Sorted most common multiplied = %ld\n", sorted_most_common_total);
