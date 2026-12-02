@@ -28,11 +28,8 @@ uint8_t waypoint_find(Waypoints *wp, const char dest) {
     return length;
 }
 
-uint32_t get_distance(const char *file_name, const char *waypoints) {
-    String_Builder sb = {0};
-    read_entire_file(file_name, &sb);
+uint32_t get_distance(String_View program, const char *waypoints) {
 
-    String_View program = sb_to_sv(sb);
     String_View pts = sv_from_cstr(waypoints);
     Waypoints wp = {
         .pts = pts,
@@ -49,8 +46,11 @@ uint32_t get_distance(const char *file_name, const char *waypoints) {
 }
 
 int main(void) {
+    String_Builder sb = {0};
+    read_entire_file("input.txt", &sb);
+    String_View program = sb_to_sv(sb);
 
-    uint32_t total_distance = get_distance("input.txt", "roygbv");
+    uint32_t total_distance = get_distance(program, "roygbv");
     printf("(Part 1) Total distance  = %d\n", total_distance);
 
     return 0;
