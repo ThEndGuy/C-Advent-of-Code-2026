@@ -9,7 +9,7 @@
 #define INPUT_FILE "input.txt"
 
 
-#define MAT_AT(f, x, y) (f)->matrix[(x) + ((y) * (f)->width)]
+#define MAT_AT(f, x, y) (f)->matrix[((x) * ((f)->width)) + (y)]
 
 
 typedef struct {
@@ -68,12 +68,17 @@ void forest_free(Forest *f) {
 // Checks from the top left square
 uint64_t forest_check_gridaligned_square(const Forest *f, const uint64_t x, const uint64_t y) {
     uint64_t square_count = 0;
-    if (x >= f->width  || y >= f->height) return 0;
+    if (x >= f->height  || y >= f->width) return 0;
     if (!MAT_AT(f, x, y)) return 0;
-    for (uint64_t i = 1; i < f->height - x; i++) {
-        if (MAT_AT(f, x + i, y) && MAT_AT(f, x, y + i) && MAT_AT(f, x + i, y + i)) {
-            //printf("Caught one at (%lu, %lu): (%lu, %lu), (%lu, %lu), (%lu, "
-            //       "%lu)\n" , x, y, x + i, y, x, y + i, x + i, y + i);
+    for (uint64_t i = 1; i < f->width - y; i++) {
+        // Bounds checking
+        if (x + i > f->height || y + i > f->width) continue;
+        if (MAT_AT(f, x + i, y    ) &&
+            MAT_AT(f, x    , y + i) &&
+            MAT_AT(f, x + i, y + i)) {
+
+            // printf("Caught one at (%lu, %lu): (%lu, %lu), (%lu, %lu), (%lu, "
+            //        "%lu)\n" , x, y, x + i, y, x, y + i, x + i, y + i);
             square_count++;
         }
     }
