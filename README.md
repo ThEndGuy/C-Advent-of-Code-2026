@@ -46,9 +46,9 @@ python <day number.py>
 - [x] Day 3
   - [x] Part 1
   - [x] Part 2
-- [ ] Day 4
-  - [ ] Part 1
-  - [ ] Part 2
+- [x] Day 4
+  - [x] Part 1
+  - [x] Part 2
 - [ ] Day 5
   - [ ] Part 1
   - [ ] Part 2
