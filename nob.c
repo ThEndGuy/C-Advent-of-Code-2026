@@ -14,6 +14,7 @@ void add_cflags(Cmd *cmd) {
     cmd_append(cmd, "-Wall");
     cmd_append(cmd, "-Wextra");
     cmd_append(cmd, "-pedantic");
+    cmd_append(cmd, "-Wno-discarded-qualifiers");
     cmd_append(cmd, "-ggdb");
 }
 
