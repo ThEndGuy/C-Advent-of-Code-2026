@@ -197,10 +197,51 @@ uint64_t get_sum_of_reachable_nums_with_three_presses(Ops *ops) {
     for (size_t i = 0; i < nums_array_idx; i++) {
         sum += nums_array[i];
     }
+    free(nums_array);
 
     return sum;
 }
 
+uint64_t get_sum_of_reachable_nums_bounded(Ops *ops, uint8_t max_digits) {
+    uint64_t bound = 1;
+    for (size_t i = 0; i < max_digits; i++) {
+        bound *= 10;
+    }
+
+    // This algorithm starts from 0 and BFS while putting each number in
+    // the queue. It keeps iterating on the head, and marks each visited
+    // number as an index to nums_visited. Then, at the end we simply
+    // read which indexes are true on nums_visited and sum the result
+
+    uint64_t *nums_queue = (uint64_t*)malloc(bound * sizeof(uint64_t));
+    size_t head = 0;
+    size_t tail = 0;
+    bool *nums_visited   = (bool*)malloc(bound * sizeof(bool));
+    nums_visited[0] = true;
+    nums_queue[tail++] = 0; // [(head)->0, tail->??, ...]
+    while (head < tail) { // When head > tail we processed all numbers
+        uint64_t value = nums_queue[head++];
+        for (size_t i = 0; i < ops->count; i++) {
+            uint64_t next_val = op_apply(&ops->data[i], value);
+            if (next_val >= bound) {
+                continue; // exceeded max
+            }
+            if (!nums_visited[next_val]) {
+                nums_visited[next_val] = true;
+                nums_queue[tail++] = next_val;
+            }
+        }
+    }
+    uint64_t sum = 0;
+    for (size_t i = 0; i < bound; i++) {
+        if (nums_visited[i]) sum += i;
+    }
+
+
+    free(nums_visited);
+    free(nums_queue);
+    return sum;
+}
 
 int main(void) {
     String_Builder sb = {0};
@@ -210,8 +251,10 @@ int main(void) {
 
     Ops ops = ops_from_sv(&content);
     uint64_t three_sum = get_sum_of_reachable_nums_with_three_presses(&ops);
-    printf("Total = %lu", three_sum);
+    printf("Three sum = %lu\n", three_sum);
 
+    uint64_t total_sum = get_sum_of_reachable_nums_bounded(&ops, 4);
+    printf("Total sum = %lu\n", total_sum);
 
     ops_free(&ops);
     sb_free(sb);
