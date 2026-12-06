@@ -11,12 +11,19 @@
 #define DATA_SIZE 1681
 
 
+typedef struct {
+    uint64_t x;
+    uint64_t y;
+} V2;
 
 
 typedef struct ID ID;
 struct ID {
     String_View name;
-    uint64_t closest_corner_distance[4];
+    union {
+        uint64_t closest_corner_distance[4];
+        uint64_t distance; // general distance
+    };
 
     ID *connections[4];
     uint8_t connections_count;
@@ -118,6 +125,72 @@ void ids_calculate_corner_distance(IDs *ids, ID *corner, size_t corner_id) {
 }
 
 
+uint64_t ids_calculate_distance_by_name(IDs *ids, ID *start_id, String_View name) {
+
+    for (size_t i = 0; i < ids->count; i++) {
+        ids->items[i].distance = UINT64_MAX;
+    }
+    start_id->distance = 0;
+
+    ID *queue[DATA_SIZE];
+    size_t head = 0;
+    size_t tail = 0;
+
+    queue[tail++] = start_id;
+    while (head < tail) {
+        ID *curr_id = queue[head++];
+        if (sv_eq(curr_id->name, name)) {
+            return curr_id->distance;
+        }
+        for (size_t i = 0; i < curr_id->connections_count; i++) {
+
+            uint64_t curr_dist = curr_id->distance;
+            uint64_t next_dist = curr_id->connections[i]->distance;
+            if (curr_dist != UINT64_MAX && next_dist > curr_dist + 1) {
+                curr_id->connections[i]->distance = curr_dist + 1;
+                queue[tail++] = curr_id->connections[i];
+            }
+        }
+    }
+    UNREACHABLE("ids_calculate_distance_by_name");
+}
+
+uint64_t abs_sub(uint64_t num1, uint64_t num2) {
+    return num1 < num2 ? num2 - num1 : num1 - num2;
+}
+
+uint64_t taxi_cab(V2 v1, V2 v2) {
+    return abs_sub(v1.x, v2.x) + abs_sub(v1.y, v2.y);
+}
+
+V2 ids_find_coordenates_from_distances(IDs *ids, V2 coords[3], String_View target) {
+    ID *one_id   = find_id_by_name(ids, SVLIT("1"));
+    ID *two_id   = find_id_by_name(ids, SVLIT("2"));
+    ID *three_id = find_id_by_name(ids, SVLIT("3"));
+    uint64_t dists[3];
+
+    dists[0] = ids_calculate_distance_by_name(ids, one_id, target);
+    dists[1] = ids_calculate_distance_by_name(ids, two_id, target);
+    dists[2] = ids_calculate_distance_by_name(ids, three_id, target);
+    // printf("dists = %lu, %lu, %lu\n", dists[0], dists[1], dists[2]);
+
+    size_t max = 10000;
+    for (size_t i = 0; i < max; i++) {
+        for (size_t j = 0; j < max; j++) {
+            bool found = true;
+            for (size_t k = 0; k < 3; k++) {
+                if (taxi_cab(coords[k], (V2){i, j}) != dists[k]) {
+                    found = false;
+                }
+            }
+            if (found) printf("%zu, %zu\n", i, j);
+            //if (found) return (V2){i, j};
+        }
+    }
+    return (V2){};
+    UNREACHABLE("ids_find_coordenates_from_distances");
+}
+
 ID ids_find_center(IDs *ids) {
     ID *corners[4];
     uint8_t found = 0;
@@ -175,5 +248,11 @@ int main(void) {
     ID center = ids_find_center(&ids);
 
     printf("Center = "SV_Fmt"\n", SV_Arg(center.name));
+
+    //V2 test_coords[3] = {{11, 20}, {10, 22}, {12, 20}};
+    V2 coords[3] = {{47, 30}, {29, 59}, {56, 35}};
+    V2 found_coords = ids_find_coordenates_from_distances(&ids, coords, SVLIT("2026"));
+    //printf("(%lu, %lu)\n", found_coords.x, found_coords.y);
+
     ids_free(&ids);
 }
