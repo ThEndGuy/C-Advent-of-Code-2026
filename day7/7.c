@@ -196,14 +196,12 @@ V2 parse_value(Loc *loc) {
         V2 origin = parse_value(loc->as.rel.anchor);
         result.x = origin.x + loc->as.rel.dx;
         result.y = origin.y + loc->as.rel.dy;
-loc->as.rel.dy, result.x, result.y);
     } break;
     case LOC_MID: {
         V2 anchor1 = parse_value(loc->as.mid.anchor1);
         V2 anchor2 = parse_value(loc->as.mid.anchor2);
         result.x = (anchor1.x + anchor2.x)/2;
         result.y = (anchor1.y + anchor2.y)/2;
-anchor1.y, anchor2.x, anchor2.y, result.x, result.y);
     } break;
     case LOC_INVALID: {
         result.x = INT64_MAX;
