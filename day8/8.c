@@ -48,6 +48,54 @@ PWFile get_pwfile_from_file(const char *file_name) {
     return f;
 }
 
+String_View pwfile_to_password_smart(PWFile *pwf, uint64_t extra_length) {
+    if (pwf == NULL || pwf->length == 0) {
+        return (String_View){0};
+    }
+
+    uint64_t first = pwf->start + extra_length;
+    uint64_t last = first + pwf->length - 1;
+
+    uint64_t seed_length = pwf->seed.count;
+    uint64_t current_length = seed_length;
+
+    uint64_t max_steps = 0;
+    while (current_length <= last) {
+        max_steps++;
+        current_length += max_steps;
+    }
+
+    char *result = malloc((size_t)pwf->length);
+    if (result == NULL) {
+        fprintf(stderr, "ERROR: Could not allocate password buffer with %lu bytes\n", pwf->length);
+        return (String_View){0};
+    }
+
+    for (uint64_t i = 0; i < pwf->length; i++) {
+        uint64_t x_index = first + i; // we're trying to find the index of this
+
+        // Walk backward through the steps until x is in the seed.
+        for (uint64_t n = max_steps; n > 0; n--) {
+
+            // String length BEFORE the step n
+            uint64_t prev_step_len = seed_length + (n - 1) * n / 2;
+
+            if (x_index >= prev_step_len) {
+                // This find where x was in the previous step
+                x_index = (2*n - 2) - (x_index - prev_step_len);
+            }
+        }
+
+        result[i] = pwf->seed.data[x_index];
+    }
+
+    return (String_View){
+        .data = result,
+        .count = pwf->length,
+    };
+}
+
+
 void pwfile_print(const PWFile *pwf) {
     printf("Seed = "SV_Fmt"\nStart = %lu\nLength = %lu\n", SV_Arg(pwf->seed), pwf->start, pwf->length);
 }
@@ -74,8 +122,9 @@ String_View pwfile_to_password(const PWFile *pwf) {
 
 int main(void) {
     PWFile f = get_pwfile_from_file(INPUT_FILE);
-    //pwfile_print(&f);
     String_View pw = pwfile_to_password(&f);
-    printf("password = "SV_Fmt"\n", SV_Arg(pw));
+    printf("Password = "SV_Fmt"\n", SV_Arg(pw));
+    String_View lpw = pwfile_to_password_smart(&f, 100000000000000);
+    printf("Long Password = "SV_Fmt"\n", SV_Arg(lpw));
     return 0;
 }
