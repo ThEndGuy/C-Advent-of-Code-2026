@@ -95,10 +95,10 @@ int64_t find_id(String_View *content, int64_t start) {
         switch (cond) {
         case COND_NONE: {} break;
         case COND_GT: {
-            if (acc < cond_num) continue;
+            if (acc <= cond_num) continue;
         } break;
         case COND_LT: {
-            if (acc > cond_num) continue;
+            if (acc >= cond_num) continue;
         } break;
         }
 
